@@ -1,0 +1,101 @@
+@startuml
+' Estilos para mejorar la apariencia
+skinparam linetype ortho
+skinparam packageStyle rect
+skinparam defaultFontName Segoe UI
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam class {
+    ArrowColor #2688d4
+    BorderColor #2688d4
+    BackgroundColor #white
+}
+skinparam interface {
+    ArrowColor #2688d4
+    BorderColor #2688d4
+    BackgroundColor #white
+}
+
+' Título del diagrama
+title Diagrama de Clases - Patrón Observer
+
+' Paquete para el núcleo
+package "Core" {
+    interface Observer {
+        +notify(transaction: Transaction): void
+    }
+
+    interface Subject {
+        +registerObserver(observer: Observer): void
+        +removeObserver(observer: Observer): void
+        +notifyObservers(transaction: Transaction): void
+    }
+
+    class Transaction {
+        -accountNumber: String
+        -amount: double
+        -type: TransactionType
+        -status: TransactionStatus
+        +Transaction(accountNumber: String, amount: double, type: TransactionType)
+    }
+
+    class TransactionService implements Subject {
+        -observers: List<Observer>
+        +TransactionService()
+        +registerObserver(observer: Observer): void
+        +removeObserver(observer: Observer): void
+        +notifyObservers(transaction: Transaction): void
+        +processTransaction(transaction: Transaction): void
+    }
+
+    enum TransactionStatus {
+        STARTING
+        IN_PROGRESS
+        FINISHED
+    }
+
+    enum TransactionType {
+        DEPOSIT
+        WITHDRAWAL
+    }
+}
+
+' Paquete para los observadores concretos
+package "Observers" {
+    class SmsNotificationObserver {
+        +SmsNotificationObserver(subject: Subject)
+        +notify(transaction: Transaction): void
+    }
+
+    class EmailNotificationObserver {
+        +EmailNotificationObserver(subject: Subject)
+        +notify(transaction: Transaction): void
+    }
+
+    class AuditNotificationObserver {
+        +AuditNotificationObserver(subject: Subject)
+        +notify(transaction: Transaction): void
+    }
+}
+
+' Paquete para el cliente
+package "Client" {
+    class Main {
+        +main(String[]): void
+    }
+}
+
+' Definición de relaciones
+Observer <|.. SmsNotificationObserver
+Observer <|.. EmailNotificationObserver
+Observer <|.. AuditNotificationObserver
+TransactionService --> "*" Observer : observers
+SmsNotificationObserver --> Subject : registers
+EmailNotificationObserver --> Subject : registers
+AuditNotificationObserver --> Subject : registers
+Transaction --> TransactionStatus : has
+Transaction --> TransactionType : has
+TransactionService --> Transaction : processes
+Main .> TransactionService : uses
+
+@enduml
